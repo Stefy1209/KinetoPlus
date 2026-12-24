@@ -3,5 +3,8 @@
     "cSpell.words": [
         "Kineto",
         "kinetoplus"
-    ]
+    ],
+    "files.associations": {
+        "*.css": "tailwindcss"
+    }
 }
