@@ -1,5 +1,7 @@
+import { Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { useTranslation } from "react-i18next";
 import {
-  isRouteErrorResponse,
   Links,
   Meta,
   Outlet,
@@ -7,8 +9,10 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import { Button } from "~/components/ui/button";
 import type { Route } from "./+types/root";
 import "./app.css";
+import "./i18n";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -23,12 +27,21 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+// Runs before the page is drawn, so it never flashes in the wrong theme or language.
+// Uses the saved choice, or the browser settings on the first visit.
+const applySavedSettings = `
+  const theme = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.classList.toggle("dark", theme === "dark");
+  document.documentElement.lang = localStorage.getItem("language") ?? (navigator.language.startsWith("ro") ? "ro" : "en");
+`;
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: applySavedSettings }} />
         <Meta />
         <Links />
       </head>
@@ -41,29 +54,50 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle("dark");
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+}
+
 export default function App() {
-  return <Outlet />;
+  const { t, i18n } = useTranslation();
+  const otherLanguage = i18n.language === "en" ? "ro" : "en";
+
+  function switchLanguage() {
+    document.documentElement.lang = otherLanguage;
+    localStorage.setItem("language", otherLanguage);
+    i18n.changeLanguage(otherLanguage);
+  }
+
+  return (
+    <>
+      <header className="flex justify-end gap-1 p-4">
+        <Button variant="ghost" lang={otherLanguage} onClick={switchLanguage}>
+          {otherLanguage === "ro" ? "Română" : "English"}
+        </Button>
+        <Button variant="ghost" size="icon" aria-label={t("toggleTheme")} onClick={toggleTheme}>
+          <HugeiconsIcon icon={Moon02Icon} className="dark:hidden" />
+          <HugeiconsIcon icon={Sun03Icon} className="hidden dark:block" />
+        </Button>
+      </header>
+      <Outlet />
+    </>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  const { t } = useTranslation();
+  let details: string = t("errorDetails");
   let stack: string | undefined;
 
-  if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
-    details =
-      error.status === 404
-        ? "The requested page could not be found."
-        : error.statusText || details;
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
+  if (import.meta.env.DEV && error instanceof Error) {
     details = error.message;
     stack = error.stack;
   }
 
   return (
     <main className="pt-16 p-4 container mx-auto">
-      <h1>{message}</h1>
+      <h1>{t("errorTitle")}</h1>
       <p>{details}</p>
       {stack && (
         <pre className="w-full p-4 overflow-x-auto">
