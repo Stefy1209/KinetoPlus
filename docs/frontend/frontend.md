@@ -14,6 +14,8 @@
    - [shadcn/ui](#shadcnui)
    - [Base UI](#base-ui)
    - [Maia preset](#maia-preset)
+   - [Translations](#translations)
+   - [Dark mode](#dark-mode)
 
 ---
 
@@ -28,7 +30,8 @@ entirely in the browser and gets its data from the WebAPI through the
 [endpoints](../endpoints/endpoints.md). It holds no business rules and never accesses the
 database directly.
 
-For now it only has a welcome page, which does not call the WebAPI yet.
+The pages are described in [pages.md](pages.md). For now they use artificial data from
+`app/data` and do not call the WebAPI yet.
 
 ### Technologies
 
@@ -42,6 +45,8 @@ For now it only has a welcome page, which does not call the WebAPI yet.
 | Component behavior | Base UI | The default for shadcn/ui. Handles details such as keyboard navigation and focus. |
 | Component style | Maia preset | Soft, rounded and spacious, which suits a health app for the public. |
 | Icons and font | Hugeicons and Figtree | Come with the Maia preset. |
+| Translations | react-i18next | Handles both languages, including plurals. |
+| Dark mode | `dark` class on `<html>` | Already how the shadcn/ui colors switch. |
 
 ### Conventions
 
@@ -56,6 +61,10 @@ For now it only has a welcome page, which does not call the WebAPI yet.
   documentation uses `@/`, so copied examples must be changed.
 - A component we have edited is never added again with `--overwrite`, because that replaces
   our changes.
+- Every text shown to people is in `app/locales`, in `en.json` and `ro.json`. Pages get the
+  texts with `useTranslation()`, for example `t("noClinics")`.
+- Pages use the theme colors (`bg-card`, `text-muted-foreground`), so they work in light and
+  dark mode.
 - Colors and corner radius are changed through the variables in `app/app.css`.
 
 ---
@@ -199,3 +208,41 @@ Alternatives:
 | Vega | The classic shadcn/ui look. A good second choice, but more neutral. |
 | Nova | Compact, meant for dashboards with a lot of data. |
 | Luma | Similar to Maia, but even softer. |
+
+### Translations
+
+- **Author:** Stefan
+- **Issue / branch:** #36 / 36-implement-homepage
+- **Choice:** react-i18next, with one JSON file per language. The first visit uses the browser
+  language, and the choice made with the button is saved in the browser.
+- **Reason:** It is an established library, and it handles plurals, which have three forms in
+  Romanian. The whole website must be in both languages, so we need this from the start.
+- **Trade-off:** Two more packages, and both languages are always downloaded.
+- **File:** [i18n.ts](../../src/frontend/app/i18n.ts)
+
+Alternatives:
+
+| Alternative | Why not |
+|---|---|
+| Our own code | Simplest for a few texts, but we would have to write the plural rules ourselves. |
+| react-intl | Also handles plurals, but every message is written in a special message syntax. |
+| Lingui | Also handles plurals, but adds a step that collects and compiles the texts. |
+
+### Dark mode
+
+- **Author:** Claude
+- **Issue / branch:** #36 / 36-implement-homepage
+- **Choice:** A `dark` class on `<html>`, set by a small script before the page is drawn. The
+  first visit uses the system setting, and the choice made with the button is saved in the
+  browser.
+- **Reason:** The shadcn/ui colors already use this class, and the page never flashes in the
+  wrong mode.
+- **Trade-off:** After someone uses the button, the website no longer follows their system
+  setting.
+- **File:** [root.tsx](../../src/frontend/app/root.tsx)
+
+Alternatives:
+
+| Alternative | Why not |
+|---|---|
+| System setting only | People could not choose the mode themselves. |
