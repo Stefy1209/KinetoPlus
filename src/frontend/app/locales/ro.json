@@ -1,0 +1,11 @@
+{
+  "description": "Găsește clinica de fizioterapie potrivită, aproape de tine",
+  "toggleTheme": "Schimbă între modul luminos și modul întunecat",
+  "searchLabel": "Caută după nume, oraș sau adresă",
+  "noClinics": "Nicio clinică nu corespunde căutării.",
+  "website": "Site web",
+  "notFoundTitle": "Pagina nu a fost găsită",
+  "notFoundDetails": "Pagina pe care o cauți nu există.",
+  "errorTitle": "Ceva nu a mers bine",
+  "errorDetails": "A apărut o eroare neașteptată."
+}

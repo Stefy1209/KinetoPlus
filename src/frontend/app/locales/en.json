@@ -1,0 +1,11 @@
+{
+  "description": "Find the perfect physiotherapy clinic near you",
+  "toggleTheme": "Switch between light and dark mode",
+  "searchLabel": "Search by name, city or address",
+  "noClinics": "No clinics match your search.",
+  "website": "Website",
+  "notFoundTitle": "Page not found",
+  "notFoundDetails": "The page you are looking for does not exist.",
+  "errorTitle": "Something went wrong",
+  "errorDetails": "An unexpected error occurred."
+}
