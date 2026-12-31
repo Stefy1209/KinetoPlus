@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -52,7 +53,11 @@ export default function Home({ loaderData: clinics }: Route.ComponentProps) {
             <Card className="sm:flex-row sm:items-center">
               <CardHeader className="flex-1">
                 <CardTitle>
-                  <h2>{clinic.name}</h2>
+                  <h2>
+                    <Link to={`/clinics/${clinic.id}`} className="underline-offset-4 hover:underline">
+                      {clinic.name}
+                    </Link>
+                  </h2>
                 </CardTitle>
                 <CardDescription>
                   {clinic.address}, {clinic.city}
