@@ -93,7 +93,7 @@ Endpoints:
 ### Clinic endpoints
 
 - **Author:** Stefan
-- **Issue / branch:** #28 / 28-implement-webapi
+- **Issue / branch:** #28 / 28-implement-webapi, #44 / 44-add-search-endpoint
 - **Uses:** [IClinicService](../../src/backend/WebAPI/Services/IClinicService.cs)
 - **Endpoints file:** [ClinicEndpoints.cs](../../src/backend/WebAPI/Endpoints/ClinicEndpoints.cs)
 - **Response file:** [ClinicResponse.cs](../../src/backend/WebAPI/Endpoints/ClinicResponse.cs)
@@ -103,8 +103,11 @@ Endpoints:
 
 | Method | Route | Responses | Description |
 |---|---|---|---|
-| GET | `/api/clinics` | 200 OK with a list of `ClinicResponse` | Every clinic, ordered by name. Empty if there are none. |
+| GET | `/api/clinics?search={text}` | 200 OK with a list of `ClinicResponse` | The clinics whose name, city or address contains `search`, ordered by name. Without `search`, every clinic. Empty if there are none. |
 | GET | `/api/clinics/{id}` | 200 OK with a `ClinicResponse`, or 404 Not Found | The clinic with the given id. |
+
+The search ignores case and diacritics, so `bucuresti` finds `București`. Spaces around the
+text are ignored, and an empty text returns every clinic.
 
 `ClinicResponse` fields: `id`, `name`, `address`, `city`, `phoneNumber`, `email`,
 `website`, `createdAt` (UTC). The optional fields are `null` when the clinic has no value.
