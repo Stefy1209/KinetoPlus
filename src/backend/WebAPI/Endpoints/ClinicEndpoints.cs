@@ -19,7 +19,7 @@ public static class ClinicEndpoints
 
         group.MapGet("/", GetAllAsync)
             .WithName("GetClinics")
-            .WithSummary("Gets every clinic, ordered by name.");
+            .WithSummary("Gets the clinics, ordered by name, optionally filtered by a search text.");
 
         group.MapGet("/{id:guid}", GetByIdAsync)
             .WithName("GetClinicById")
@@ -31,12 +31,13 @@ public static class ClinicEndpoints
     /// <summary>
     /// Handles <c>GET /api/clinics</c>.
     /// </summary>
+    /// <param name="search">Optional text to look for in the name, city and address.</param>
     /// <param name="clinicService">The service that reads the clinics.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 OK with every clinic, or an empty list if there are none.</returns>
-    public static async Task<Ok<List<ClinicResponse>>> GetAllAsync(IClinicService clinicService, CancellationToken cancellationToken)
+    /// <returns>200 OK with the matching clinics, or an empty list if there are none.</returns>
+    public static async Task<Ok<List<ClinicResponse>>> GetAllAsync(string? search, IClinicService clinicService, CancellationToken cancellationToken)
     {
-        var clinics = await clinicService.GetAllAsync(cancellationToken);
+        var clinics = await clinicService.GetAllAsync(search, cancellationToken);
         return TypedResults.Ok(clinics.Select(ClinicResponse.FromClinic).ToList());
     }
 
