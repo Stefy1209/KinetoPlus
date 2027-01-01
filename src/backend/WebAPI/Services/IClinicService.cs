@@ -16,9 +16,10 @@ public interface IClinicService
     Task<Clinic?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Gets every clinic.
+    /// Gets the clinics that match the search text, ordered by name.
     /// </summary>
+    /// <param name="search">Text to look for in the name, city and address. Every clinic is returned when it is empty.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>A read-only list of all clinics, which is empty if there are none.</returns>
-    Task<IReadOnlyList<Clinic>> GetAllAsync(CancellationToken cancellationToken = default);
+    /// <returns>A read-only list of the matching clinics, which is empty if there are none.</returns>
+    Task<IReadOnlyList<Clinic>> GetAllAsync(string? search = null, CancellationToken cancellationToken = default);
 }

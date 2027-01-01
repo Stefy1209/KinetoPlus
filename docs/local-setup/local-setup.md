@@ -46,6 +46,10 @@ dotnet ef database update --project src/backend/WebAPI
 dotnet run --project src/backend/WebAPI
 ```
 
+In Development, which is what this command uses, the API adds a few artificial clinics when it
+starts and the `Clinics` table is empty. The database must be running and have its schema, otherwise
+the API stops at startup. In Production nothing is added.
+
 Example requests are in [`WebAPI.http`](../../src/backend/WebAPI/WebAPI.http).
 
 ## Stop the database

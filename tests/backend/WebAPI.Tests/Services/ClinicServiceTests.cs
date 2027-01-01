@@ -39,6 +39,17 @@ public sealed class ClinicServiceTests
     }
 
     [Fact]
+    public async Task GetAllAsync_PassesSearchToRepository()
+    {
+        var repository = new FakeClinicRepository();
+        var service = new ClinicService(repository);
+
+        await service.GetAllAsync("cluj");
+
+        Assert.Equal("cluj", repository.LastSearch);
+    }
+
+    [Fact]
     public async Task GetByIdAsync_ReturnsMatchingClinic()
     {
         var wanted = NewClinic("Kineto Center");
@@ -78,7 +89,7 @@ public sealed class ClinicServiceTests
         var service = new ClinicService(repository);
         using var source = new CancellationTokenSource();
 
-        await service.GetAllAsync(source.Token);
+        await service.GetAllAsync(cancellationToken: source.Token);
         Assert.Equal(source.Token, repository.LastToken);
 
         await service.GetByIdAsync(Guid.NewGuid(), source.Token);
@@ -91,7 +102,7 @@ public sealed class ClinicServiceTests
         var service = new ClinicService(new FakeClinicRepository());
         var cancelled = new CancellationToken(canceled: true);
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAllAsync(cancelled));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetAllAsync(cancellationToken: cancelled));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.GetByIdAsync(Guid.NewGuid(), cancelled));
     }
 
@@ -99,10 +110,12 @@ public sealed class ClinicServiceTests
     private sealed class FakeClinicRepository(params Clinic[] clinics) : IClinicRepository
     {
         public Guid? LastRequestedId { get; private set; }
+        public string? LastSearch { get; private set; }
         public CancellationToken LastToken { get; private set; }
 
-        public Task<IReadOnlyList<Clinic>> GetAllAsync(CancellationToken cancellationToken = default)
+        public Task<IReadOnlyList<Clinic>> GetAllAsync(string? search = null, CancellationToken cancellationToken = default)
         {
+            LastSearch = search;
             LastToken = cancellationToken;
             if (cancellationToken.IsCancellationRequested)
                 return Task.FromCanceled<IReadOnlyList<Clinic>>(cancellationToken);

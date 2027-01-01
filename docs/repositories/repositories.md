@@ -85,7 +85,7 @@ Methods:
 ### ClinicRepository
 
 - **Author:** Stefan
-- **Issue / branch:** #20 / 20-write-interface, #21 / 21-write-implementation
+- **Issue / branch:** #20 / 20-write-interface, #21 / 21-write-implementation, #44 / 44-add-search-endpoint
 - **Entity:** [Clinic](../../src/backend/WebAPI/Models/Clinic.cs)
 - **Interface file:** [IClinicRepository.cs](../../src/backend/WebAPI/Repositories/IClinicRepository.cs)
 - **Implementation file:** [ClinicRepository.cs](../../src/backend/WebAPI/Repositories/ClinicRepository.cs)
@@ -96,4 +96,8 @@ Methods:
 | Method | Returns | Description |
 |---|---|---|
 | `GetByIdAsync(Guid id, CancellationToken cancellationToken = default)` | `Task<Clinic?>` | The clinic with the given id, or `null` if there is none. Not tracked. |
-| `GetAllAsync(CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<Clinic>>` | Every clinic, ordered by name. Empty if there are none. Not tracked. |
+| `GetAllAsync(string? search = null, CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<Clinic>>` | The clinics whose name, city or address contains `search`, ordered by name. Every clinic if `search` is empty. Empty if there are none. Not tracked. |
+
+The search runs in the database. It uses the `Latin1_General_100_CI_AI` collation, which
+ignores case and diacritics. The SQLite tests do not cover that part, because collations
+are specific to SQL Server.

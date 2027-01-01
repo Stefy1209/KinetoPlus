@@ -20,7 +20,7 @@ public sealed class ClinicEndpointsTests
     [Fact]
     public async Task GetAllAsync_ReturnsOkWithEmptyList_WhenThereAreNoClinics()
     {
-        var result = await ClinicEndpoints.GetAllAsync(new FakeClinicService(), CancellationToken.None);
+        var result = await ClinicEndpoints.GetAllAsync(null, new FakeClinicService(), CancellationToken.None);
 
         Assert.NotNull(result.Value);
         Assert.Empty(result.Value);
@@ -32,7 +32,7 @@ public sealed class ClinicEndpointsTests
         var first = NewClinic("Arena Kineto");
         var second = NewClinic("Kineto Center");
 
-        var result = await ClinicEndpoints.GetAllAsync(new FakeClinicService(first, second), CancellationToken.None);
+        var result = await ClinicEndpoints.GetAllAsync(null, new FakeClinicService(first, second), CancellationToken.None);
 
         Assert.Equal([ClinicResponse.FromClinic(first), ClinicResponse.FromClinic(second)], result.Value);
     }
@@ -60,13 +60,14 @@ public sealed class ClinicEndpointsTests
     }
 
     [Fact]
-    public async Task Handlers_PassIdAndCancellationTokenToService()
+    public async Task Handlers_PassArgumentsToService()
     {
         var service = new FakeClinicService();
         using var source = new CancellationTokenSource();
         var id = Guid.NewGuid();
 
-        await ClinicEndpoints.GetAllAsync(service, source.Token);
+        await ClinicEndpoints.GetAllAsync("cluj", service, source.Token);
+        Assert.Equal("cluj", service.LastSearch);
         Assert.Equal(source.Token, service.LastToken);
 
         await ClinicEndpoints.GetByIdAsync(id, service, source.Token);
@@ -95,10 +96,12 @@ public sealed class ClinicEndpointsTests
     private sealed class FakeClinicService(params Clinic[] clinics) : IClinicService
     {
         public Guid? LastRequestedId { get; private set; }
+        public string? LastSearch { get; private set; }
         public CancellationToken LastToken { get; private set; }
 
-        public Task<IReadOnlyList<Clinic>> GetAllAsync(CancellationToken cancellationToken = default)
+        public Task<IReadOnlyList<Clinic>> GetAllAsync(string? search = null, CancellationToken cancellationToken = default)
         {
+            LastSearch = search;
             LastToken = cancellationToken;
             return Task.FromResult<IReadOnlyList<Clinic>>(clinics);
         }

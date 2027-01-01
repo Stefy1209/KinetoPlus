@@ -14,6 +14,9 @@ public sealed class ClinicRepositoryTests : IDisposable
     public ClinicRepositoryTests()
     {
         _connection.Open();
+        // SQLite does not have the SQL Server collation used by the search, so the name is registered here.
+        // SQLite also ignores it in Contains, so these tests do not cover case and diacritics.
+        _connection.CreateCollation("Latin1_General_100_CI_AI", string.CompareOrdinal);
         using var context = CreateContext();
         context.Database.EnsureCreated();
     }
@@ -32,8 +35,8 @@ public sealed class ClinicRepositoryTests : IDisposable
         context.SaveChanges();
     }
 
-    private static Clinic NewClinic(string name) =>
-        new(name, "Strada Lunga 10", "Cluj-Napoca", null, null, null);
+    private static Clinic NewClinic(string name, string address = "Strada Lunga 10", string city = "Cluj-Napoca") =>
+        new(name, address, city, null, null, null);
 
     [Fact]
     public async Task GetAllAsync_ReturnsEmptyList_WhenThereAreNoClinics()
@@ -56,6 +59,51 @@ public sealed class ClinicRepositoryTests : IDisposable
         var clinics = await repository.GetAllAsync();
 
         Assert.Equal(["Arena Kineto", "Kineto Center", "Kineto Plus"], clinics.Select(c => c.Name));
+    }
+
+    [Theory]
+    [InlineData("Arena")]
+    [InlineData("Scurta")]
+    [InlineData("Brasov")]
+    [InlineData("  Brasov  ")]
+    public async Task GetAllAsync_FindsSearchTextInNameAddressOrCity(string search)
+    {
+        Seed(NewClinic("Kineto Center"), NewClinic("Arena Kineto", "Strada Scurta 2", "Brasov"));
+        using var context = CreateContext();
+        var repository = new ClinicRepository(context);
+
+        var clinics = await repository.GetAllAsync(search);
+
+        Assert.Equal("Arena Kineto", Assert.Single(clinics).Name);
+    }
+
+    [Theory]
+    [InlineData("Timisoara")]
+    [InlineData("%")]
+    public async Task GetAllAsync_ReturnsEmptyList_WhenNothingMatchesTheSearch(string search)
+    {
+        Seed(NewClinic("Kineto Center"));
+        using var context = CreateContext();
+        var repository = new ClinicRepository(context);
+
+        var clinics = await repository.GetAllAsync(search);
+
+        Assert.Empty(clinics);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task GetAllAsync_ReturnsAllClinics_WhenTheSearchIsEmpty(string? search)
+    {
+        Seed(NewClinic("Kineto Plus"), NewClinic("Kineto Center"));
+        using var context = CreateContext();
+        var repository = new ClinicRepository(context);
+
+        var clinics = await repository.GetAllAsync(search);
+
+        Assert.Equal(["Kineto Center", "Kineto Plus"], clinics.Select(c => c.Name));
     }
 
     [Fact]
@@ -117,7 +165,7 @@ public sealed class ClinicRepositoryTests : IDisposable
         var repository = new ClinicRepository(context);
         var cancelled = new CancellationToken(canceled: true);
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => repository.GetAllAsync(cancelled));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => repository.GetAllAsync(cancellationToken: cancelled));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => repository.GetByIdAsync(Guid.NewGuid(), cancelled));
     }
 }

@@ -98,7 +98,7 @@ Methods:
 ### ClinicService
 
 - **Author:** Stefan
-- **Issue / branch:** #14 / 14-implement-service
+- **Issue / branch:** #14 / 14-implement-service, #44 / 44-add-search-endpoint
 - **Uses:** [IClinicRepository](../../src/backend/WebAPI/Repositories/IClinicRepository.cs)
 - **Interface file:** [IClinicService.cs](../../src/backend/WebAPI/Services/IClinicService.cs)
 - **Implementation file:** [ClinicService.cs](../../src/backend/WebAPI/Services/ClinicService.cs)
@@ -109,4 +109,4 @@ Methods:
 | Method | Returns | Description |
 |---|---|---|
 | `GetByIdAsync(Guid id, CancellationToken cancellationToken = default)` | `Task<Clinic?>` | The clinic with the given id, or `null` if there is none. |
-| `GetAllAsync(CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<Clinic>>` | Every clinic, in the order the repository returns them (by name). Empty if there are none. |
+| `GetAllAsync(string? search = null, CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<Clinic>>` | The clinics whose name, city or address contains `search`, or every clinic if it is empty, in the order the repository returns them (by name). Empty if there are none. |
